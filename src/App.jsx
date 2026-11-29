@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth";
 
 import QuizForm from "./components/QuizFormA.jsx";
 import RoundResult from "./components/RoundResult.jsx";
+import ConsentBanner from "./components/ConsentBanner.jsx";
 import { fetchRandomProduct } from "./ProductService.js";
 import { calculatePoints } from "./gameController.js";
 import LoginForm from "./LoginForm";
@@ -275,6 +276,7 @@ ${winner?.score}`
       ) : (
         <LoginForm />
       )}
+    <ConsentBanner />
     </div>
   );
 }
