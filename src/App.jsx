@@ -13,7 +13,9 @@ import {
   joinSession,
   listenToSession,
   getWaitingSession,
-  updatePlayerScore
+  updatePlayerScore,
+  updateSessionState,
+  updateCurrentProduct
 } from "./gameSessionService";
 
 function App() {
@@ -108,37 +110,64 @@ await joinSession(
 
     return () => unsubscribe();
   }, []);
-  useEffect(() => {
-  async function loadProduct() {
+useEffect(() => {
+  async function initializeProduct() {
 
-    const randomProduct =
-      await fetchRandomProduct();
+    if (!session) {
+      return;
+    }
 
-    setProduct(randomProduct);
+    if (!session.currentProduct) {
+      const randomProduct =
+        await fetchRandomProduct();
+
+      await updateCurrentProduct(
+        session.id,
+        randomProduct
+      );
+    }
+
+    if (
+      session.currentProduct
+    ) {
+      setProduct(
+        session.currentProduct
+      );
+    }
   }
 
-  loadProduct();
+  initializeProduct();
 
-}, []);
+}, [session]);
 useEffect(() => {
-
-  if (!session) return;
+  if (!session?.id) {
+    return;
+  }
 
   const unsubscribe =
     listenToSession(
       session.id,
       (updatedSession) => {
-
-        setSession(
-          updatedSession
-        );
-
+        setSession(updatedSession);
       }
     );
 
-  return () =>
-    unsubscribe();
+  return () => unsubscribe();
 
+}, [session?.id]);
+
+useEffect(() => {
+  if (!session) return;
+
+  if (
+    session.players?.length >= 2 &&
+    session.status === "waiting"
+  ) {
+    updateSessionState(
+      session.id,
+      "playing"
+    );
+  }
 }, [session]);
 useEffect(() => {
   if (guess !== null && product) {
@@ -172,6 +201,13 @@ async function nextRound() {
 
   if (round >= 3) {
 
+  if (session) {
+    await updateSessionState(
+      session.id,
+      "finished"
+    );
+  }
+
   const winner =
     session?.players
       ?.slice()
@@ -194,13 +230,18 @@ ${winner?.score}`
 }
 
   const randomProduct =
-    await fetchRandomProduct();
+  await fetchRandomProduct();
 
-  setProduct(randomProduct);
+if (session) {
+  await updateCurrentProduct(
+    session.id,
+    randomProduct
+  );
+}
 
-  setGuess(null);
+setGuess(null);
 
-  setRound(round + 1);
+setRound(round + 1);
 }
   return (
     <div>

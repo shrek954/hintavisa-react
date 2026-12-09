@@ -1,4 +1,3 @@
-
 import {
   collection,
   addDoc,
@@ -16,14 +15,13 @@ import {
 import { db } from "./firebase";
 
 export async function createSession() {
-
   const newSession = {
     status: "waiting",
     players: [],
     currentRound: 1,
     maxRounds: 3,
-    correctPrice: null,
     currentProduct: null,
+    correctPrice: null,
     winnerCodename: null
   };
 
@@ -45,13 +43,30 @@ export async function joinSession(
   sessionId,
   player
 ) {
-
   const sessionRef =
     doc(
       db,
       "gameSessions",
       sessionId
     );
+
+  const sessionSnap =
+    await getDoc(
+      sessionRef
+    );
+
+  const sessionData =
+    sessionSnap.data();
+
+  const exists =
+    sessionData.players?.some(
+      (p) =>
+        p.uid === player.uid
+    );
+
+  if (exists) {
+    return;
+  }
 
   await updateDoc(
     sessionRef,
@@ -164,6 +179,42 @@ export async function updatePlayerScore(
     {
       players:
         updatedPlayers
+    }
+  );
+}
+export async function updateCurrentProduct(
+  sessionId,
+  product
+) {
+  const sessionRef =
+    doc(
+      db,
+      "gameSessions",
+      sessionId
+    );
+
+  await updateDoc(
+    sessionRef,
+    {
+      currentProduct: product
+    }
+  );
+}
+export async function updateSessionState(
+  sessionId,
+  state
+) {
+  const sessionRef =
+    doc(
+      db,
+      "gameSessions",
+      sessionId
+    );
+
+  await updateDoc(
+    sessionRef,
+    {
+      status: state
     }
   );
 }

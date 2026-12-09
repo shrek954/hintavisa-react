@@ -1,3 +1,19 @@
+function enableAnalytics() {
+  const script =
+    document.createElement("script");
+
+  script.src =
+    "https://static.cloudflareinsights.com/beacon.min.js";
+
+  script.defer = true;
+
+  script.setAttribute(
+    "data-cf-beacon",
+    '{"token":"7901ccbb03b24e8dae1e10c99aa567fd"}'
+  );
+
+  document.head.appendChild(script);
+}
 function getConsent() {
   const value =
     localStorage.getItem("consent");
@@ -23,15 +39,26 @@ export default function ConsentBanner() {
   }
 
   const acceptAnalytics = () => {
-    setConsent(true);
-    window.location.reload();
-  };
+  setConsent(true);
+  enableAnalytics();
+  window.location.reload();
+};
 
   const declineAnalytics = () => {
     setConsent(false);
     window.location.reload();
   };
 
+if (getConsent() === true) {
+  const existingScript =
+    document.querySelector(
+      '[data-cf-beacon]'
+    );
+
+  if (!existingScript) {
+    enableAnalytics();
+  }
+}
   return (
     <div
       style={{
