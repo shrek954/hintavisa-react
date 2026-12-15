@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 
@@ -17,8 +18,43 @@ import {
   updateSessionState,
   updateCurrentProduct
 } from "./gameSessionService";
+function useCloudflareAnalytics() {
+
+  const trackEvent =
+    useCallback(
+      (
+        eventName,
+        data
+      ) => {
+
+        if (!window._cfq) {
+          window._cfq = [];
+        }
+
+        window._cfq.push([
+          "trackEvent",
+          {
+            name: eventName,
+            ...data,
+            timestamp:
+              new Date().toISOString(),
+          },
+        ]);
+
+      },
+      []
+    );
+
+  return {
+    trackEvent,
+  };
+}
 
 function App() {
+  const {
+  trackEvent
+} = useCloudflareAnalytics();
+
   const [user, setUser] = useState(null);
   const [codename, setCodename] = useState("");
   const [guess, setGuess] = useState(null);
@@ -55,6 +91,20 @@ function App() {
 
     return `${adjective}${animal}${number}`;
   };
+  useEffect(() => {
+
+  trackEvent(
+    "page_view",
+    {
+      landingPath:
+        window.location.pathname,
+      referrer:
+        document.referrer ||
+        "direct",
+    }
+  );
+
+}, [trackEvent]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
